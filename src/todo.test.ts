@@ -83,6 +83,14 @@ test("resolveId() throws when a prefix is ambiguous", () => {
   assert.equal(seeded.resolveId("abc111"), "abc111");
 });
 
+test("resolveId() rejects an empty prefix instead of matching every todo", () => {
+  const list = new TodoList();
+  list.add("Sole todo");
+  // "" is a prefix of every id, so an unguarded startsWith would resolve it
+  // to the only todo. An omitted id must be an error, not a lucky match.
+  assert.throws(() => list.resolveId(""), /id is required/i);
+});
+
 test("rename() updates the title, trims it, and rejects empty titles", () => {
   const list = new TodoList();
   const todo = list.add("Old title");
