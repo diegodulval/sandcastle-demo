@@ -31,6 +31,9 @@ npm start -- remove <id>        # delete a todo
 npm start -- clear              # remove all completed todos
 ```
 
+`<id>` may be the full id or any unique prefix of it — so the short id shown by
+`list` is enough (an ambiguous or unknown prefix is reported as an error).
+
 Todos persist between invocations in a JSON file. By default this is
 `~/.todo/todos.json`; override the location with the `TODO_FILE` environment
 variable:

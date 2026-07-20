@@ -38,11 +38,11 @@ export function run(list: TodoList, argv: string[]): string {
       return todos.map(formatTodo).join("\n");
     }
     case "toggle": {
-      const todo = list.toggle(rest[0] ?? "");
+      const todo = list.toggle(list.resolveId(rest[0] ?? ""));
       return `Toggled: ${formatTodo(todo)}`;
     }
     case "remove": {
-      const removed = list.remove(rest[0] ?? "");
+      const removed = list.remove(list.resolveId(rest[0] ?? ""));
       return removed ? "Removed." : "Nothing removed.";
     }
     case "clear": {
