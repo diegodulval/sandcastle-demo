@@ -35,6 +35,19 @@ test("run() reports unknown commands", () => {
   assert.match(run(list, ["frobnicate"]), /Unknown command/);
 });
 
+test("run() clear removes completed todos and reports the count", () => {
+  const list = new TodoList();
+  const done = list.add("Done");
+  list.add("Pending");
+  list.toggle(done.id);
+
+  assert.match(run(list, ["clear"]), /Cleared 1/);
+  assert.deepEqual(
+    list.all().map((t) => t.title),
+    ["Pending"],
+  );
+});
+
 test("main() persists todos across invocations", () => {
   const dir = mkdtempSync(join(tmpdir(), "todo-cli-"));
   const path = join(dir, "todos.json");
