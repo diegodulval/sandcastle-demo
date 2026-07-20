@@ -53,6 +53,15 @@ test("run() reports a friendly error for an unresolvable id", () => {
   assert.match(run(list, ["remove", "nope"]), /Error:.*not found/i);
 });
 
+test("run() rename changes a todo's title via a short id prefix", () => {
+  const list = new TodoList();
+  const todo = list.add("Original");
+
+  const out = run(list, ["rename", todo.id.slice(0, 8), "Updated", "title"]);
+  assert.match(out, /Renamed: \[ \] .+ {2}Updated title/);
+  assert.equal(list.get(todo.id)?.title, "Updated title");
+});
+
 test("run() clear removes completed todos and reports the count", () => {
   const list = new TodoList();
   const done = list.add("Done");

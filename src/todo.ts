@@ -66,6 +66,14 @@ export class TodoList {
     return todo;
   }
 
+  /** Update a todo's title. Throws if the id is unknown or the title is empty. */
+  rename(id: string, title: string): Todo {
+    const parsed = titleSchema.parse(title);
+    const todo = this.requireTodo(id);
+    todo.title = parsed;
+    return todo;
+  }
+
   /** Remove a todo. Returns true if a todo was removed. */
   remove(id: string): boolean {
     return this.todos.delete(id);
