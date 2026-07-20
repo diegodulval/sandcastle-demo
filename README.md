@@ -27,6 +27,7 @@ npm start -- <cmd>  # run the CLI
 npm start -- add "Buy milk"     # add a todo
 npm start -- list               # list all todos
 npm start -- toggle <id>        # toggle completion
+npm start -- rename <id> "..."  # change a todo's title
 npm start -- remove <id>        # delete a todo
 npm start -- clear              # remove all completed todos
 ```

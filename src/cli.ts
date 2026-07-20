@@ -59,6 +59,11 @@ function dispatch(list: TodoList, argv: string[]): string {
       const todo = list.toggle(list.resolveId(rest[0] ?? ""));
       return `Toggled: ${formatTodo(todo)}`;
     }
+    case "rename": {
+      const id = list.resolveId(rest[0] ?? "");
+      const todo = list.rename(id, rest.slice(1).join(" "));
+      return `Renamed: ${formatTodo(todo)}`;
+    }
     case "remove": {
       const removed = list.remove(list.resolveId(rest[0] ?? ""));
       return removed ? "Removed." : "Nothing removed.";
@@ -68,11 +73,11 @@ function dispatch(list: TodoList, argv: string[]): string {
       return `Cleared ${count} completed todo${count === 1 ? "" : "s"}.`;
     }
     default:
-      return `Unknown command: ${command}\nCommands: add <title>, list, toggle <id>, remove <id>, clear`;
+      return `Unknown command: ${command}\nCommands: add <title>, list, toggle <id>, rename <id> <title>, remove <id>, clear`;
   }
 }
 
-const MUTATING = new Set(["add", "toggle", "remove", "clear"]);
+const MUTATING = new Set(["add", "toggle", "rename", "remove", "clear"]);
 
 /** Default store location, overridable via the TODO_FILE env var. */
 export function defaultStorePath(): string {

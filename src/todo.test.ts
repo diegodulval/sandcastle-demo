@@ -83,6 +83,18 @@ test("resolveId() throws when a prefix is ambiguous", () => {
   assert.equal(seeded.resolveId("abc111"), "abc111");
 });
 
+test("rename() updates the title, trims it, and rejects empty titles", () => {
+  const list = new TodoList();
+  const todo = list.add("Old title");
+
+  const renamed = list.rename(todo.id, "  New title  ");
+  assert.equal(renamed.title, "New title");
+  assert.equal(list.get(todo.id)?.title, "New title");
+
+  assert.throws(() => list.rename(todo.id, "   "), /title/i);
+  assert.throws(() => list.rename("missing", "X"), /not found/i);
+});
+
 test("clearCompleted() removes only completed todos and returns the count", () => {
   const list = new TodoList();
   const a = list.add("A");
