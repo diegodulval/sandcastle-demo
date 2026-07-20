@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, readdirSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { TodoList } from "./todo.js";
 import { loadList, saveList } from "./store.js";
 
@@ -44,6 +44,46 @@ test("saveList() then loadList() round-trips todos", () => {
     assert.ok(first);
     assert.equal(first.completed, true);
     assert.ok(first.createdAt instanceof Date);
+  } finally {
+    cleanup();
+  }
+});
+
+test("saveList() writes atomically, leaving no temp files behind", () => {
+  const { path, cleanup } = tempFile();
+  try {
+    const list = new TodoList();
+    list.add("Keep me");
+    saveList(path, list);
+
+    // The atomic write goes through a temp file that must be renamed away;
+    // a leftover temp file would signal a non-atomic (or aborted) write.
+    assert.deepEqual(readdirSync(dirname(path)), ["todos.json"]);
+  } finally {
+    cleanup();
+  }
+});
+
+test("saveList() replaces the file via rename, tolerating a read-only target", () => {
+  const { path, cleanup } = tempFile();
+  try {
+    const first = new TodoList();
+    first.add("Original");
+    saveList(path, first);
+
+    // A rename-based atomic write only needs a writable directory, so it can
+    // still replace a file that is itself read-only; a direct write would
+    // fail with EACCES.
+    chmodSync(path, 0o444);
+
+    const second = new TodoList();
+    second.add("Replacement");
+    saveList(path, second);
+
+    assert.deepEqual(
+      loadList(path).all().map((t) => t.title),
+      ["Replacement"],
+    );
   } finally {
     cleanup();
   }
