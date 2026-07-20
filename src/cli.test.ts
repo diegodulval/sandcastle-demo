@@ -75,6 +75,32 @@ test("run() clear removes completed todos and reports the count", () => {
   );
 });
 
+test("run() list filters by active and done status", () => {
+  const list = new TodoList();
+  const done = list.add("Done task");
+  list.add("Active task");
+  list.toggle(done.id);
+
+  const active = run(list, ["list", "active"]);
+  assert.match(active, /Active task/);
+  assert.doesNotMatch(active, /Done task/);
+
+  const doneOut = run(list, ["list", "done"]);
+  assert.match(doneOut, /Done task/);
+  assert.doesNotMatch(doneOut, /Active task/);
+});
+
+test("run() list active reports when nothing matches the filter", () => {
+  const list = new TodoList();
+  list.add("Still pending");
+  assert.equal(run(list, ["list", "done"]), "No done todos.");
+});
+
+test("run() list rejects an unknown filter", () => {
+  const list = new TodoList();
+  assert.match(run(list, ["list", "bogus"]), /Error:.*filter/i);
+});
+
 test("main() persists todos across invocations", () => {
   const dir = mkdtempSync(join(tmpdir(), "todo-cli-"));
   const path = join(dir, "todos.json");

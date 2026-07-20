@@ -51,8 +51,15 @@ function dispatch(list: TodoList, argv: string[]): string {
     }
     case "list":
     case undefined: {
-      const todos = list.all();
-      if (todos.length === 0) return "No todos yet.";
+      const filter = rest[0];
+      if (filter !== undefined && filter !== "active" && filter !== "done") {
+        throw new Error(`Unknown filter: ${filter} (use "active" or "done")`);
+      }
+      const todos =
+        filter === "active" ? list.active() : filter === "done" ? list.completed() : list.all();
+      if (todos.length === 0) {
+        return filter ? `No ${filter} todos.` : "No todos yet.";
+      }
       return todos.map(formatTodo).join("\n");
     }
     case "toggle": {
@@ -73,7 +80,7 @@ function dispatch(list: TodoList, argv: string[]): string {
       return `Cleared ${count} completed todo${count === 1 ? "" : "s"}.`;
     }
     default:
-      return `Unknown command: ${command}\nCommands: add <title>, list, toggle <id>, rename <id> <title>, remove <id>, clear`;
+      return `Unknown command: ${command}\nCommands: add <title>, list [active|done], toggle <id>, rename <id> <title>, remove <id>, clear`;
   }
 }
 

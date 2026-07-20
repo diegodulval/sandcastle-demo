@@ -26,6 +26,8 @@ npm start -- <cmd>  # run the CLI
 ```bash
 npm start -- add "Buy milk"     # add a todo
 npm start -- list               # list all todos
+npm start -- list active        # list only unfinished todos
+npm start -- list done          # list only completed todos
 npm start -- toggle <id>        # toggle completion
 npm start -- rename <id> "..."  # change a todo's title
 npm start -- remove <id>        # delete a todo
