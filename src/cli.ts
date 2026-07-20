@@ -8,9 +8,9 @@ import { loadList, saveList } from "./store.js";
  * Minimal command-line front end for the todo list.
  *
  * This is intentionally a thin layer over {@link TodoList}: it parses argv,
- * calls into the core model, and prints the result. Since the store is
- * in-memory, a single invocation runs one command and exits — enough of a
- * scaffold to grow into a persistent CLI, HTTP API, or UI later.
+ * calls into the core model, and prints the result. Each invocation loads the
+ * list from disk, runs one command, and persists any change (see {@link main}),
+ * so todos survive between runs.
  *
  * Usage:
  *   npm start -- add "Buy milk"
