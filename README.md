@@ -34,6 +34,9 @@ npm start -- clear              # remove all completed todos
 `<id>` may be the full id or any unique prefix of it — so the short id shown by
 `list` is enough (an ambiguous or unknown prefix is reported as an error).
 
+Invalid input (an empty title, an unknown or ambiguous id) is reported as a
+single-line `Error: ...` message rather than crashing with a stack trace.
+
 Todos persist between invocations in a JSON file. By default this is
 `~/.todo/todos.json`; override the location with the `TODO_FILE` environment
 variable:
