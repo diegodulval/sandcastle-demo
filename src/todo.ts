@@ -76,6 +76,31 @@ export class TodoList {
     return done.length;
   }
 
+  /** Serializable snapshot of every todo, in insertion order. */
+  toJSON(): SerializedTodo[] {
+    return this.all().map((t) => ({
+      id: t.id,
+      title: t.title,
+      completed: t.completed,
+      createdAt: t.createdAt.toISOString(),
+    }));
+  }
+
+  /** Rebuild a list from a snapshot produced by {@link toJSON}. */
+  static fromJSON(data: unknown): TodoList {
+    const rows = serializedTodoSchema.array().parse(data);
+    const list = new TodoList();
+    for (const row of rows) {
+      list.todos.set(row.id, {
+        id: row.id,
+        title: row.title,
+        completed: row.completed,
+        createdAt: new Date(row.createdAt),
+      });
+    }
+    return list;
+  }
+
   private requireTodo(id: string): Todo {
     const todo = this.todos.get(id);
     if (!todo) {
@@ -84,3 +109,13 @@ export class TodoList {
     return todo;
   }
 }
+
+/** On-disk shape of a todo (dates encoded as ISO strings). */
+const serializedTodoSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  completed: z.boolean(),
+  createdAt: z.string(),
+});
+
+export type SerializedTodo = z.infer<typeof serializedTodoSchema>;
