@@ -28,6 +28,7 @@ npm start -- add "Buy milk"     # add a todo
 npm start -- list               # list all todos
 npm start -- toggle <id>        # toggle completion
 npm start -- remove <id>        # delete a todo
+npm start -- clear              # remove all completed todos
 ```
 
 Todos persist between invocations in a JSON file. By default this is

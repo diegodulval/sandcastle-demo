@@ -45,12 +45,16 @@ export function run(list: TodoList, argv: string[]): string {
       const removed = list.remove(rest[0] ?? "");
       return removed ? "Removed." : "Nothing removed.";
     }
+    case "clear": {
+      const count = list.clearCompleted();
+      return `Cleared ${count} completed todo${count === 1 ? "" : "s"}.`;
+    }
     default:
-      return `Unknown command: ${command}\nCommands: add <title>, list, toggle <id>, remove <id>`;
+      return `Unknown command: ${command}\nCommands: add <title>, list, toggle <id>, remove <id>, clear`;
   }
 }
 
-const MUTATING = new Set(["add", "toggle", "remove"]);
+const MUTATING = new Set(["add", "toggle", "remove", "clear"]);
 
 /** Default store location, overridable via the TODO_FILE env var. */
 export function defaultStorePath(): string {
