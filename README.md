@@ -35,7 +35,7 @@ npm start -- clear              # remove all completed todos
 ```
 
 `<id>` may be the full id or any unique prefix of it — so the short id shown by
-`list` is enough (an ambiguous or unknown prefix is reported as an error).
+`list` is enough (a missing, unknown, or ambiguous id is reported as an error).
 
 Invalid input (an empty title, an unknown or ambiguous id) is reported as a
 single-line `Error: ...` message rather than crashing with a stack trace.

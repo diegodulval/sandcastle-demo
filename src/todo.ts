@@ -46,6 +46,9 @@ export class TodoList {
    * match always wins, even when that id also prefixes another id.
    */
   resolveId(prefix: string): string {
+    // "" is a prefix of every id; without this guard an omitted id would
+    // resolve to the sole todo (or throw "ambiguous" once there are several).
+    if (prefix === "") throw new Error("Todo id is required");
     if (this.todos.has(prefix)) return prefix;
     const matches = this.all()
       .map((t) => t.id)
