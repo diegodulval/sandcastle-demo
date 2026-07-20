@@ -30,6 +30,12 @@ test("run() toggle marks a todo as done", () => {
   assert.match(run(list, ["toggle", todo.id]), /Toggled: \[x\]/);
 });
 
+test("run() toggle accepts a short id prefix", () => {
+  const list = new TodoList();
+  const todo = list.add("Task");
+  assert.match(run(list, ["toggle", todo.id.slice(0, 8)]), /Toggled: \[x\]/);
+});
+
 test("run() reports unknown commands", () => {
   const list = new TodoList();
   assert.match(run(list, ["frobnicate"]), /Unknown command/);

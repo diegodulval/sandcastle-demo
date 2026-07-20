@@ -58,6 +58,31 @@ test("active() and completed() partition the list", () => {
   );
 });
 
+test("resolveId() resolves a unique id prefix to the full id", () => {
+  const list = new TodoList();
+  const todo = list.add("Find me");
+
+  assert.equal(list.resolveId(todo.id.slice(0, 8)), todo.id);
+  assert.equal(list.resolveId(todo.id), todo.id);
+});
+
+test("resolveId() throws for an unknown prefix", () => {
+  const list = new TodoList();
+  list.add("A");
+  assert.throws(() => list.resolveId("zzzzzzzz"), /not found/i);
+});
+
+test("resolveId() throws when a prefix is ambiguous", () => {
+  // Craft two ids sharing a prefix by loading a snapshot directly.
+  const seeded = TodoList.fromJSON([
+    { id: "abc111", title: "One", completed: false, createdAt: "2020-01-01T00:00:00.000Z" },
+    { id: "abc222", title: "Two", completed: false, createdAt: "2020-01-01T00:00:00.000Z" },
+  ]);
+  assert.throws(() => seeded.resolveId("abc"), /ambiguous/i);
+  // An exact match is never ambiguous, even when it prefixes another id.
+  assert.equal(seeded.resolveId("abc111"), "abc111");
+});
+
 test("clearCompleted() removes only completed todos and returns the count", () => {
   const list = new TodoList();
   const a = list.add("A");

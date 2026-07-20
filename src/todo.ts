@@ -40,6 +40,25 @@ export class TodoList {
     return this.todos.get(id);
   }
 
+  /**
+   * Resolve an id or unique id prefix to a full id. Throws if nothing matches
+   * ("not found") or if more than one todo matches ("ambiguous"). An exact id
+   * match always wins, even when that id also prefixes another id.
+   */
+  resolveId(prefix: string): string {
+    if (this.todos.has(prefix)) return prefix;
+    const matches = this.all()
+      .map((t) => t.id)
+      .filter((id) => id.startsWith(prefix));
+    if (matches.length === 0) {
+      throw new Error(`Todo not found: ${prefix}`);
+    }
+    if (matches.length > 1) {
+      throw new Error(`Ambiguous id prefix: ${prefix}`);
+    }
+    return matches[0];
+  }
+
   /** Toggle completion state. Throws if the id is unknown. */
   toggle(id: string): Todo {
     const todo = this.requireTodo(id);
