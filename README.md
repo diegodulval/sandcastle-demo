@@ -48,3 +48,6 @@ variable:
 TODO_FILE=./todos.json npm start -- add "Buy milk"
 TODO_FILE=./todos.json npm start -- list
 ```
+
+Saves are atomic: the new contents are written to a temporary file and renamed
+into place, so an interrupted write never truncates or corrupts the store.
