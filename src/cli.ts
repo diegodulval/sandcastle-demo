@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { TodoList, type Todo } from "./todo.js";
 
 /**
@@ -47,7 +48,7 @@ export function run(list: TodoList, argv: string[]): string {
 }
 
 // Run only when executed directly (not when imported by tests).
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const list = new TodoList();
   console.log(run(list, process.argv.slice(2)));
 }
