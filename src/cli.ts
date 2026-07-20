@@ -1,13 +1,16 @@
 import { pathToFileURL } from "node:url";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { TodoList, type Todo } from "./todo.js";
+import { loadList, saveList } from "./store.js";
 
 /**
  * Minimal command-line front end for the todo list.
  *
  * This is intentionally a thin layer over {@link TodoList}: it parses argv,
- * calls into the core model, and prints the result. Since the store is
- * in-memory, a single invocation runs one command and exits — enough of a
- * scaffold to grow into a persistent CLI, HTTP API, or UI later.
+ * calls into the core model, and prints the result. Each invocation loads the
+ * list from disk, runs one command, and persists any change (see {@link main}),
+ * so todos survive between runs.
  *
  * Usage:
  *   npm start -- add "Buy milk"
@@ -47,8 +50,28 @@ export function run(list: TodoList, argv: string[]): string {
   }
 }
 
+const MUTATING = new Set(["add", "toggle", "remove"]);
+
+/** Default store location, overridable via the TODO_FILE env var. */
+export function defaultStorePath(): string {
+  return process.env.TODO_FILE ?? join(homedir(), ".todo", "todos.json");
+}
+
+/**
+ * Stateful entry point: load the list from `path`, run one command, persist
+ * any change, and return the output. This is what makes the CLI a usable todo
+ * list across separate invocations.
+ */
+export function main(argv: string[], path = defaultStorePath()): string {
+  const list = loadList(path);
+  const output = run(list, argv);
+  if (MUTATING.has(argv[0] ?? "")) {
+    saveList(path, list);
+  }
+  return output;
+}
+
 // Run only when executed directly (not when imported by tests).
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const list = new TodoList();
-  console.log(run(list, process.argv.slice(2)));
+  console.log(main(process.argv.slice(2)));
 }

@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { TodoList } from "./todo.js";
-import { run } from "./cli.js";
+import { run, main } from "./cli.js";
 
 test("run() add prints the created todo", () => {
   const list = new TodoList();
@@ -30,4 +33,16 @@ test("run() toggle marks a todo as done", () => {
 test("run() reports unknown commands", () => {
   const list = new TodoList();
   assert.match(run(list, ["frobnicate"]), /Unknown command/);
+});
+
+test("main() persists todos across invocations", () => {
+  const dir = mkdtempSync(join(tmpdir(), "todo-cli-"));
+  const path = join(dir, "todos.json");
+  try {
+    main(["add", "Buy milk"], path);
+    const out = main(["list"], path);
+    assert.match(out, /Buy milk/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

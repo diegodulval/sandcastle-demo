@@ -6,7 +6,9 @@ tests without changes.
 
 ## Structure
 
-- `src/todo.ts` — `TodoList` core model (in-memory store, zod-validated input).
+- `src/todo.ts` — `TodoList` core model (in-memory store, zod-validated input,
+  JSON serialization).
+- `src/store.ts` — JSON file persistence for the core model.
 - `src/cli.ts` — thin command-line front end over the core model.
 - `src/*.test.ts` — tests using Node's built-in test runner.
 
@@ -28,5 +30,11 @@ npm start -- toggle <id>        # toggle completion
 npm start -- remove <id>        # delete a todo
 ```
 
-> Note: the CLI store is in-memory, so each invocation runs one command and
-> exits. Persistence (file/DB) is a natural next step to build on this scaffold.
+Todos persist between invocations in a JSON file. By default this is
+`~/.todo/todos.json`; override the location with the `TODO_FILE` environment
+variable:
+
+```bash
+TODO_FILE=./todos.json npm start -- add "Buy milk"
+TODO_FILE=./todos.json npm start -- list
+```
