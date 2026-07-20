@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
 import { TodoList, type Todo } from "./todo.js";
 import { loadList, saveList } from "./store.js";
 
@@ -22,7 +23,24 @@ function formatTodo(todo: Todo): string {
   return `[${mark}] ${todo.id.slice(0, 8)}  ${todo.title}`;
 }
 
+/** Turn an exception into a single-line, user-readable message. */
+function errorMessage(err: unknown): string {
+  if (err instanceof z.ZodError) return err.issues[0]?.message ?? "invalid input";
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+
 export function run(list: TodoList, argv: string[]): string {
+  try {
+    return dispatch(list, argv);
+  } catch (err) {
+    // Bad input (empty title, unknown/ambiguous id) is expected in a CLI:
+    // report it plainly instead of crashing with a stack trace.
+    return `Error: ${errorMessage(err)}`;
+  }
+}
+
+function dispatch(list: TodoList, argv: string[]): string {
   const [command, ...rest] = argv;
 
   switch (command) {

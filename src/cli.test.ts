@@ -41,6 +41,18 @@ test("run() reports unknown commands", () => {
   assert.match(run(list, ["frobnicate"]), /Unknown command/);
 });
 
+test("run() reports a friendly error for an empty title instead of throwing", () => {
+  const list = new TodoList();
+  assert.match(run(list, ["add", "   "]), /Error:.*title/i);
+  assert.equal(list.all().length, 0);
+});
+
+test("run() reports a friendly error for an unresolvable id", () => {
+  const list = new TodoList();
+  assert.match(run(list, ["toggle", "nope"]), /Error:.*not found/i);
+  assert.match(run(list, ["remove", "nope"]), /Error:.*not found/i);
+});
+
 test("run() clear removes completed todos and reports the count", () => {
   const list = new TodoList();
   const done = list.add("Done");
