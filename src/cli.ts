@@ -40,6 +40,20 @@ export function run(list: TodoList, argv: string[]): string {
   }
 }
 
+/** Select todos for the `list` command, validating the optional filter. */
+function selectTodos(list: TodoList, filter: string | undefined): Todo[] {
+  switch (filter) {
+    case undefined:
+      return list.all();
+    case "active":
+      return list.active();
+    case "done":
+      return list.completed();
+    default:
+      throw new Error(`Unknown filter: ${filter} (use "active" or "done")`);
+  }
+}
+
 function dispatch(list: TodoList, argv: string[]): string {
   const [command, ...rest] = argv;
 
@@ -52,11 +66,7 @@ function dispatch(list: TodoList, argv: string[]): string {
     case "list":
     case undefined: {
       const filter = rest[0];
-      if (filter !== undefined && filter !== "active" && filter !== "done") {
-        throw new Error(`Unknown filter: ${filter} (use "active" or "done")`);
-      }
-      const todos =
-        filter === "active" ? list.active() : filter === "done" ? list.completed() : list.all();
+      const todos = selectTodos(list, filter);
       if (todos.length === 0) {
         return filter ? `No ${filter} todos.` : "No todos yet.";
       }
